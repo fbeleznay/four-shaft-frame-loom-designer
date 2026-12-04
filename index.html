@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>four shaft frame loom SVG plan generator</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 20px;
+            background: #f7f8fa;
+            color: #222;
+        }
+        .layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            align-items: flex-start;
+        }
+        .controls {
+            background: #fff;
+            border: 1px solid #d8dee4;
+            border-radius: 8px;
+            padding: 16px;
+            width: 310px;
+            box-sizing: border-box;
+        }
+        .controls h2,
+        .grid-section h2 {
+            margin: 0 0 12px;
+            font-size: 16px;
+        }
+        .param-grid {
+            display: grid;
+            grid-template-columns: 1fr 100px;
+            gap: 8px 10px;
+            align-items: center;
+        }
+        .param-grid label {
+            font-size: 13px;
+        }
+        .param-grid input[type="number"] {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 5px 7px;
+            border: 1px solid #c5ccd4;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .actions {
+            margin-top: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        button {
+            padding: 6px 10px;
+            font-size: 12px;
+            border: 1px solid #c5ccd4;
+            border-radius: 5px;
+            background: #f6f8fa;
+            cursor: pointer;
+        }
+        button:hover:not(:disabled) {
+            background: #eaeef2;
+        }
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .status-msg {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #57606a;
+            min-height: 16px;
+        }
+        .preview-panel {
+            flex: 1;
+            min-width: 320px;
+            background: #fff;
+            border: 1px solid #d8dee4;
+            border-radius: 8px;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .grid-section {
+            margin-bottom: 16px;
+        }
+        .grid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .grid-header h2 {
+            margin: 0;
+        }
+        .grid-hint {
+            font-size: 12px;
+            color: #57606a;
+        }
+        .grid-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .selection-status {
+            margin-left: auto;
+            font-size: 12px;
+            color: #57606a;
+        }
+        .threading-scroll {
+            overflow-x: auto;
+            border: 1px solid #d8dee4;
+            border-radius: 6px;
+            padding: 8px;
+            background: #fafbfc;
+        }
+        .threading-table {
+            border-collapse: collapse;
+            user-select: none;
+        }
+        .threading-table th,
+        .threading-table td {
+            border: 1px solid #d0d7de;
+            min-width: 18px;
+            height: 18px;
+            padding: 0;
+            text-align: center;
+            font-size: 10px;
+        }
+        .threading-table th {
+            background: #f0f2f5;
+            color: #444;
+            font-weight: 600;
+        }
+        .threading-table th.col-header {
+            cursor: pointer;
+        }
+        .threading-table th.col-header:hover {
+            background: #fef3c7;
+        }
+        .threading-table th.col-header.selected-col {
+            background: #fde68a;
+            color: #78350f;
+        }
+        .threading-table th.row-label {
+            min-width: 58px;
+            padding: 0 6px;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+        }
+        .threading-table td.grid-cell {
+            background: #fff;
+            cursor: pointer;
+        }
+        .threading-table td.grid-cell:hover {
+            background: #dbeafe;
+        }
+        .threading-table td.grid-cell.selected-col {
+            background: #fef9c3;
+        }
+        .threading-table td.grid-cell.active {
+            background: #2563eb;
+        }
+        .threading-table td.grid-cell.selected-col.active {
+            background: #1d4ed8;
+            box-shadow: inset 0 0 0 1px #f59e0b;
+        }
+        .svg-preview-box {
+            max-width: 100%;
+            width: 618px;
+            max-height: 300px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            border: 1px solid #e5e7eb;
+            background: #fff;
+            margin-top: 12px;
+            box-sizing: border-box;
+        }
+        #imageSVGshafts,
+        #imageSVGloom {
+            display: block;
+            width: 600px;
+            max-width: 100%;
+            height: auto;
+            background: #fff;
+        }
+        #textSVGloom {
+            width: 100%;
+            height: 220px;
+            margin-top: 14px;
+            box-sizing: border-box;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            padding: 10px;
+            border: 1px solid #c5ccd4;
+            border-radius: 5px;
+        }
+        #textSVGshafts {
+            width: 100%;
+            height: 220px;
+            margin-top: 14px;
+            box-sizing: border-box;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            padding: 10px;
+            border: 1px solid #c5ccd4;
+            border-radius: 5px;
+        }
+        .welcome-screen,
+        .guide-screen {
+            max-width: 820px;
+            margin: 40px auto;
+            background: #fff;
+            border: 1px solid #d8dee4;
+            border-radius: 10px;
+            padding: 32px;
+            box-sizing: border-box;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+        .welcome-screen h1,
+        .guide-screen h1 {
+            margin: 0 0 12px;
+            font-size: 26px;
+        }
+        .welcome-lead {
+            margin: 0 0 20px;
+            font-size: 15px;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+        .welcome-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin: 20px 0 24px;
+        }
+        .welcome-card {
+            display: block;
+            width: 100%;
+            text-align: left;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            background: #fafbfc;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+        }
+        .welcome-card:hover {
+            border-color: #93c5fd;
+            background: #f0f7ff;
+            transform: translateY(-1px);
+        }
+        .welcome-card h2 {
+            margin: 0 0 8px;
+            font-size: 16px;
+            color: #111827;
+        }
+        .welcome-card p {
+            margin: 0 0 10px;
+            font-size: 13px;
+            line-height: 1.55;
+            color: #374151;
+        }
+        .welcome-card .card-link-hint {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2563eb;
+        }
+        .guide-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            margin: 20px 0 24px;
+        }
+        .guide-step {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 18px;
+            background: #fafbfc;
+        }
+        .guide-step h2 {
+            margin: 0 0 8px;
+            font-size: 17px;
+        }
+        .guide-step p {
+            margin: 0 0 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #374151;
+        }
+        .guide-footer-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        .welcome-image-placeholder {
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 18px;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+        .welcome-media-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            align-items: stretch;
+            margin-bottom: 24px;
+        }
+        @media (max-width: 680px) {
+            .welcome-media-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .welcome-media-box {
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.5;
+            overflow: hidden;
+            position: relative;
+            height: 240px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .welcome-media-box.has-media {
+            border-style: solid;
+            border-color: #d8dee4;
+            background: #fff;
+            height: auto;
+            justify-content: flex-start;
+        }
+        .welcome-photo-placeholder {
+            padding: 18px;
+        }
+        .welcome-photo-error {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #b91c1c;
+            font-weight: 500;
+        }
+        #welcome-loom-photo {
+            display: none;
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+            vertical-align: middle;
+        }
+        .welcome-media-box.has-media #welcome-loom-photo {
+            display: block;
+        }
+        .welcome-media-box.has-media .welcome-photo-placeholder {
+            display: none;
+        }
+        .stl-viewer-box {
+            border: 1px solid #d8dee4;
+            border-radius: 8px;
+            background: #f1f5f9;
+            overflow: hidden;
+            position: relative;
+            height: 240px;
+        }
+        #stl-viewer-canvas-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+        #stl-viewer-canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .stl-viewer-overlay {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            border: 1px solid #d8dee4;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            color: #334155;
+            pointer-events: auto;
+        }
+        .stl-viewer-controls {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        .stl-viewer-controls button {
+            padding: 3px 8px;
+            font-size: 11px;
+        }
+        .enter-btn {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            background: #2563eb;
+            border: 1px solid #1d4ed8;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .enter-btn:hover {
+            background: #1d4ed8;
+        }
+        .contact-btn {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+            background: #f6f8fa;
+            border: 1px solid #c5ccd4;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .contact-btn:hover {
+            background: #eaeef2;
+        }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+        .modal-backdrop.hidden {
+            display: none;
+        }
+        .modal-dialog {
+            width: 100%;
+            max-width: 500px;
+            background: #fff;
+            border: 1px solid #d8dee4;
+            border-radius: 10px;
+            padding: 24px;
+            box-sizing: border-box;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+        }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #111827;
+        }
+        .modal-close-btn {
+            padding: 4px 10px;
+            font-size: 14px;
+            line-height: 1.2;
+        }
+        .modal-body p {
+            margin: 0 0 14px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #374151;
+        }
+        .contact-email-box {
+            padding: 12px 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #111827;
+            margin-bottom: 18px;
+        }
+        .contact-email-box a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .contact-email-box a:hover {
+            text-decoration: underline;
+        }
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+        .back-btn {
+            margin-bottom: 14px;
+        }
+        .guide-step-summary {
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 600;
+            color: #111827;
+        }
+        .guide-step-summary::-webkit-details-marker {
+            display: none;
+        }
+        .guide-step-summary::after {
+            content: "+";
+            font-size: 20px;
+            font-weight: 500;
+            color: #4b5563;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        details.guide-step[open] > .guide-step-summary::after {
+            content: "−";
+        }
+        .guide-step-body {
+            margin-top: 12px;
+        }
+        .guide-step-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+        .collapse-step-btn {
+            font-size: 12px;
+            color: #374151;
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+        .collapse-step-btn:hover {
+            background: #f3f4f6;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="welcome-screen" class="welcome-screen">
+    <h1>Four-Shaft Frame Loom Designer</h1>
+    <p class="welcome-lead">
+        This tool lets you select custom measurements for a four shaft frame loom like the one on the image and the 3D model below. It also gives you the STL files that can be used to generate code for laser cutters or extruded to create SVG files to use with 3d printers.
+    </p>
+
+    <div class="welcome-grid">
+        <button type="button" id="open-guide-adjust-btn" class="welcome-card">
+            <h2>Loom</h2>
+            <p>
+               The loom itself is held together by square rods (I use aluminum extrusion) and it has combs at the ends and one in the middle. The lifting of warp threads is done by the "shafts" behind the middle comb.
+            </p>
+            <span class="card-link-hint">Open guide &rarr;</span>
+        </button>
+        <button type="button" id="open-guide-edit-btn" class="welcome-card">
+            <h2>Shafts</h2>
+            <p>
+                Shafts are generated for the threading you specify. No need to decide on the threading before you put the warp on the loom. 
+            </p>
+            <span class="card-link-hint">Open guide &rarr;</span>
+        </button>
+        <button type="button" id="open-guide-export-btn" class="welcome-card">
+            <h2>Files</h2>
+            <p>
+                You can save your design to be used/modified later. The default design is the one that gave me the STL files I used to laser cut the pieces for the loom on the image.
+            </p>
+            <span class="card-link-hint">Open guide &rarr;</span>
+        </button>
+    </div>
+
+    <div class="welcome-media-grid">
+        <div id="welcome-photo-box" class="welcome-media-box">
+            <!-- To display your loom photo, set src="your-loom-photo.jpg" on the <img> below -->
+            <img id="welcome-loom-photo" src="./loomWithCombs.png" alt="Four-shaft frame loom">
+            <div class="welcome-photo-placeholder">
+                <strong>Loom Photo Area (Left Half):</strong><br>
+                Set <code>src="your-image.jpg"</code> on <code>&lt;img id="welcome-loom-photo"&gt;</code> in the HTML (or test with the button below). When an image loads, the 3D STL viewer on the right matches its height.
+                <div id="welcome-photo-error" class="welcome-photo-error hidden"></div>
+                <div style="margin-top: 10px;">
+                    <button type="button" id="preview-photo-btn">Preview Image File...</button>
+                    <input type="file" id="preview-photo-input" accept="image/*" style="display:none">
+                </div>
+            </div>
+        </div>
+
+        <div id="welcome-stl-box" class="stl-viewer-box">
+            <div id="stl-viewer-canvas-container"></div>
+            <div class="stl-viewer-overlay">
+                <span id="stl-viewer-status">3D Model</span>
+                <div class="stl-viewer-controls">
+                    <button type="button" id="reset-stl-view-btn" title="Reset camera view">Reset View</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="welcome-actions-row">
+        <button type="button" id="enter-designer-btn" class="enter-btn">Open Loom Designer</button>
+        <button type="button" id="open-contact-btn" class="contact-btn">Contact</button>
+    </div>
+</div>
+
+<div id="contact-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h2 id="contact-modal-title">Contact</h2>
+            <button type="button" id="close-contact-modal-btn" class="modal-close-btn" aria-label="Close contact dialog">&times;</button>
+        </div>
+        <div class="modal-body">
+            <!-- Replace the Lorem ipsum description below with a brief description of yourself -->
+            <p id="contact-about-text">
+                I am Ferenc Beleznay, I live in Hungary with my handweaver wife, Márta Csökmei. If you have any questions/comments, please write me an email.
+            </p>
+            <div class="contact-email-box">
+                <!-- Replace name@example.com with your contact email address -->
+                <strong>Email:</strong> <a id="contact-email-link" href="mailto:fbeleznay@yahoo.com">fbeleznay@yahoo.com</a>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" id="done-contact-modal-btn">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="guide-adjust-screen" class="guide-screen hidden">
+    <button type="button" class="back-btn guide-back-welcome-btn">&larr; Back to Welcome</button>
+    <h1>Loom</h1>
+    <p class="welcome-lead">
+        Under construction... The details of the loom parameter entries come here. For the moment, experiment how changing any of the parameters affect the design.  
+    </p>
+    <div class="guide-steps">
+        <details class="guide-step">
+                <summary class="guide-step-summary">Frame measurements</summary>
+                <div class="guide-step-body">
+                    <p>Under construction... The default setup has 39 warp threads 2.54 mm apart (giving approximately 10 cm weaving width). The opening the shafts create is 1 cm. The length depends on how long bars you use for the loom. The default design uses 2cm by 2cm bars.</p>
+                    <div class="welcome-image-placeholder">
+                <strong>Image Placeholder (Adjust 1):</strong> Add &lt;img src="..." alt="..."&gt; diagram for frame and fixing/alignment holes here.
+            </div>
+                    <div class="guide-step-footer">
+                        <button type="button" class="collapse-step-btn">Collapse step &uarr;</button>
+                    </div>
+                </div>
+            </details>
+        <details class="guide-step">
+                <summary class="guide-step-summary">Shaft comb measurements</summary>
+                <div class="guide-step-body">
+                    <p>Under construction... The details of the shaft parameter entries come here. Note that there is no entry for the length of the gap onthe bottom of the shafts. This gap has the same length as the outer distance of the bars holding the loom. The purpose of this gap is to align the shaft at the right position to lift the appropriate warp threads.</p>
+                    <div class="welcome-image-placeholder">
+                <strong>Image Placeholder (Adjust 2):</strong> Add &lt;img src="..." alt="..."&gt; diagram for comb slots, handles, and thread spacing here.
+            </div>
+                    <div class="guide-step-footer">
+                        <button type="button" class="collapse-step-btn">Collapse step &uarr;</button>
+                    </div>
+                </div>
+            </details>
+    </div>
+    <div class="guide-footer-actions">
+        <button type="button" class="enter-btn guide-enter-designer-btn">Open Loom Designer</button>
+        <button type="button" class="guide-back-welcome-btn">&larr; Back to Welcome</button>
+    </div>
+</div>
+
+<div id="guide-edit-screen" class="guide-screen hidden">
+    <button type="button" class="back-btn guide-back-welcome-btn">&larr; Back to Welcome</button>
+    <h1>Edit the threading draft</h1>
+    <p class="welcome-lead">
+        Under construction... The position of the short gaps on the shaft combs determine which warp thread that shaft lifts. You can make shaft combs (sets of 4) for any four-shaft threading.  If you have a WIF file, you can use https://keziszovo.com/WeavingGuideForTableLoom/ to keep track of the weaving progress instead of using drafts on paper.
+    </p>
+    <div class="guide-steps">
+        <details class="guide-step">
+                <summary class="guide-step-summary">Assigning Shafts per Warp Thread</summary>
+                <div class="guide-step-body">
+                    <p>Vestibulum lacinia arcu eget nulla. Class aptent taciti sociosqu ad litora torquent per conubia nostra, per inceptos himenaeos. Curabitur sodales ligula in libero.</p>
+                    <div class="welcome-image-placeholder">
+                <strong>Image Placeholder (Edit 1):</strong> Add &lt;img src="..." alt="..."&gt; screenshot or illustration for clicking cells in the threading grid.
+            </div>
+                    <div class="guide-step-footer">
+                        <button type="button" class="collapse-step-btn">Collapse step &uarr;</button>
+                    </div>
+                </div>
+            </details>
+        <details class="guide-step">
+                <summary class="guide-step-summary">Selecting, Copying, Pasting &amp; Flipping Columns</summary>
+                <div class="guide-step-body">
+                    <p>Sed dignissim lacinia nunc. Curabitur tortor. Pellentesque nibh. Aenean quam. In scelerisque sem at dolor. Maecenas mattis. Sed convallis tristique sem.</p>
+                    <div class="welcome-image-placeholder">
+                <strong>Image Placeholder (Edit 2):</strong> Add &lt;img src="..." alt="..."&gt; illustration for column selection and toolbar actions here.
+            </div>
+                    <div class="guide-step-footer">
+                        <button type="button" class="collapse-step-btn">Collapse step &uarr;</button>
+                    </div>
+                </div>
+            </details>
+    </div>
+    <div class="guide-footer-actions">
+        <button type="button" class="enter-btn guide-enter-designer-btn">Open Loom Designer</button>
+        <button type="button" class="guide-back-welcome-btn">&larr; Back to Welcome</button>
+    </div>
+</div>
+
+<div id="guide-export-screen" class="guide-screen hidden">
+    <button type="button" class="back-btn guide-back-welcome-btn">&larr; Back to Welcome</button>
+    <h1>Export SVG &amp; draft files</h1>
+    <p class="welcome-lead">
+        Under construction ... You can save the measurements of your design and you can also save SVG files of the pieces of the loom.
+    </p>
+    <div class="guide-steps">
+        <details class="guide-step">
+                <summary class="guide-step-summary">Saving &amp; Loading draft (.txt) files</summary>
+                <div class="guide-step-body">
+                    <p>When you save your measurements and threading information, it will be put in a human readable text file which you can load back to continue planning (or creating a new set of shafts for a new threading).</p>
+                    <div class="guide-step-footer">
+                        <button type="button" class="collapse-step-btn">Collapse step &uarr;</button>
+                    </div>
+                </div>
+            </details>
+        <details class="guide-step">
+                <summary class="guide-step-summary">Using the SVG plans for laser cutting</summary>
+                <div class="guide-step-body">
+                    <p>The svg plans can directly be used in software that guides laser cutters. On the shaft SVG plans black color is for cutting and blue color is for engraving the shaft number and the threading on the shafts.</p>
+                    <div class="guide-step-footer">
+                        <button type="button" class="collapse-step-btn">Collapse step &uarr;</button>
+                    </div>
+                </div>
+            </details>
+        <details class="guide-step">
+                <summary class="guide-step-summary">Using the SVG plans for 3D printing</summary>
+                <div class="guide-step-body">
+                    <p>The generated SVGs can be used to extrude to a specified width and combine to an STL model that can be used with 3D printers. If you are familiar with a 3D designing software, you can use it to build the solids. </p>
+                    <div class="guide-step-footer">
+                        <button type="button" class="collapse-step-btn">Collapse step &uarr;</button>
+                    </div>
+                </div>
+            </details>
+    </div>
+    <div class="guide-footer-actions">
+        <button type="button" class="enter-btn guide-enter-designer-btn">Open Loom Designer</button>
+        <button type="button" class="guide-back-welcome-btn">&larr; Back to Welcome</button>
+    </div>
+</div>
+
+<div id="designer-screen" class="hidden">
+<button type="button" id="back-to-welcome-btn" class="back-btn">&larr; Back to Welcome</button>
+<div class="layout">
+    <div class="controls">
+        <h2>Loom Parameters</h2>
+        <div class="param-grid">
+            <label for="input-wa">Warp threads</label>
+            <input id="input-wa" type="number" step="1" min="1" value="39">
+
+            <label for="input-w1">Frame width (mm)</label>
+            <input id="input-w1" type="number" step="any" value="90">
+
+            <label for="input-r3">Corner rounding radius (mm)</label>
+            <input id="input-r3" type="number" step="any" min="0" value="2">
+
+            <label for="input-d0">Thread spacing (mm)</label>
+            <input id="input-d0" type="number" step="any" value="2.54">
+
+            <label for="input-dd">Thread gap width (mm)</label>
+            <input id="input-dd" type="number" step="any" value="0.6">
+
+            <label for="input-lw1">Frame bar width (mm)</label>
+            <input id="input-lw1" type="number" step="any" value="20">
+
+            <label for="input-lh1">Frame bar height (mm)</label>
+            <input id="input-lh1" type="number" step="any" value="20">
+
+            <label for="input-lw2">Frame bar center position from sides (mm)</label>
+            <input id="input-lw2" type="number" step="any" value="20">
+
+            <label for="input-lh2">Frame bar center position from bottom (mm)</label>
+            <input id="input-lh2" type="number" step="any" value="20">
+
+            <label for="input-ld1">Gap length front/back top (mm)</label>
+            <input id="input-ld1" type="number" step="any" value="5">
+
+            <label for="input-ld3">Gap length front/back bottom (mm)</label>
+            <input id="input-ld3" type="number" step="any" value="5">
+
+            <label for="input-ld2">Gap length middle (mm)</label>
+            <input id="input-ld2" type="number" step="any" value="15">
+
+            <label for="input-ar">Aligment hole radius (mm)</label>
+            <input id="input-ar" type="number" step="any" value="2.5">
+
+            <label for="input-fro">Fixing screw head radius (mm)</label>
+            <input id="input-fro" type="number" step="any" value="6">
+
+            <label for="input-fri">Fixing screw radius (mm)</label>
+            <input id="input-fri" type="number" step="any" value="4">
+
+        </div>
+        <h2>Shaft parameters</h2>
+        <div class="param-grid">
+
+            <label for="input-w2">Handle width (mm)</label>
+            <input id="input-w2" type="number" step="any" value="35">
+
+            <label for="input-w3">Shaft label width (mm)</label>
+            <input id="input-w3" type="number" step="any" value="10">
+
+            <label for="input-h1">Comb height (mm)</label>
+            <input id="input-h1" type="number" step="any" value="35">
+
+            <label for="input-h2">Bottom addition (mm)</label>
+            <input id="input-h2" type="number" step="any" value="10">
+
+            <label for="input-d1">Long gap length (mm)</label>
+            <input id="input-d1" type="number" step="any" value="15">
+
+            <label for="input-d2">Short gap length (mm)</label>
+            <input id="input-d2" type="number" step="any" value="5">
+
+            <label for="input-r4">Pattern circle radius (mm)</label>
+            <input id="input-r4" type="number" step="any" min="0.01" value="1">
+        </div>
+        <div class="actions">
+            <button type="button" id="save-txt-btn">Save Draft (.txt)</button>
+            <button type="button" id="load-txt-btn">Load Draft (.txt)</button>
+            <button type="button" id="save-svg-shafts-btn">Save shafts SVG</button>
+            <button type="button" id="save-svg-loom-btn">Save loom SVG</button>
+            <input type="file" id="load-txt-input" accept=".txt,text/plain" style="display:none">
+        </div>
+        <div id="status-msg" class="status-msg"></div>
+    </div>
+
+    <div class="preview-panel">
+        <div class="grid-section">
+            <div class="grid-header">
+                <h2>Threading Draft</h2>
+                <span class="grid-hint">Click cell to set shaft · Drag or Shift+Click column headers to select columns</span>
+            </div>
+            <div class="grid-toolbar">
+                <button type="button" id="insert-col-btn">Insert Column</button>
+                <button type="button" id="copy-sel-btn" disabled>Copy Selection</button>
+                <button type="button" id="paste-sel-btn" disabled>Paste Selection</button>
+                <button type="button" id="delete-sel-btn" disabled>Delete Selection</button>
+                <button type="button" id="flip-h-btn" disabled>Flip Horizontally</button>
+                <button type="button" id="flip-v-btn" disabled>Flip Vertically</button>
+                <button type="button" id="clear-sel-btn" disabled>Clear Selection</button>
+                <span id="selection-status" class="selection-status">No columns selected</span>
+            </div>
+            <div class="threading-scroll">
+                <table id="threading-grid" class="threading-table"></table>
+            </div>
+        </div>
+
+        <div class="svg-preview-box">
+            <svg id="imageSVGloom" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 331 240" width="600"></svg>
+        </div>
+        <div class="svg-preview-box">
+            <svg id="imageSVGshafts" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 331 240" width="600"></svg>
+        </div>
+
+        <textarea id="textSVGloom">...</textarea>
+        <textarea id="textSVGshafts">...</textarea>
+
+    </div>
+</div>
+</div>
+
+<script type="module">
+    import svgpath from 'https://esm.sh/svgpath@2.6.0';
+    import * as THREE from 'https://esm.sh/three@0.169.0';
+    import { OrbitControls } from 'https://esm.sh/three@0.169.0/examples/jsm/controls/OrbitControls.js';
+    import { MTLLoader } from 'https://esm.sh/three@0.169.0/examples/jsm/loaders/MTLLoader.js';
+    import { OBJLoader } from 'https://esm.sh/three@0.169.0/examples/jsm/loaders/OBJLoader.js';
+
+    // raw paths for the numbers on the shafts
+    const path1Raw = "M535.552 210.1248l11.5712 3.2768 8.0896 3.6864 7.68 4.4032 9.5232 7.5776c19.7632 18.432 23.04 42.5984 23.9616 52.5312 1.1264 12.4928 0.4096 27.648 0 39.3216l-13.6192 330.752c-0.7168 18.0224-1.024 27.0336 3.7888 33.0752a20.5824 20.5824 0 0 0 2.2528 2.3552c5.8368 5.12 14.848 5.12 32.768 5.12h18.432a61.44 61.44 0 0 1 0 122.88h-245.76a61.44 61.44 0 0 1 0-122.88h26.5216c16.6912 0 24.9856 0 30.72-4.608a20.48 20.48 0 0 0 2.2528-2.2528c4.9152-5.4272 5.12-13.824 5.8368-30.4128l8.704-211.5584c0.512-12.8 0.7168-19.1488-0.7168-22.9376a20.6848 20.6848 0 0 0-25.6-12.3904c-3.7888 1.2288-8.4992 5.3248-17.92 13.312a61.44 61.44 0 0 1-80.0768-93.184c30.1056-25.8048 71.168-58.5728 103.2192-83.7632 9.1136-7.168 20.8896-16.5888 31.6416-22.9376a81.2032 81.2032 0 0 1 56.6272-11.264z";
+    const path2Raw = "M492.9536 215.04c66.6624 0 119.808 23.9616 155.648 63.7952 34.7136 38.5024 49.152 87.1424 49.152 130.6624 0 50.176-22.6304 92.5696-49.152 125.952-26.4192 33.3824-60.8256 62.8736-93.4912 88.3712-16.5888 12.9024-33.4848 25.3952-49.4592 37.1712a13.9264 13.9264 0 0 0 8.192 25.088h163.328a61.44 61.44 0 0 1 0 122.88h-296.96c-4.7104 0-19.6608 0.4096-33.5872-3.1744a79.7696 79.7696 0 0 1-47.104-34.0992 89.8048 89.8048 0 0 1-8.2944-16.1792 80.2816 80.2816 0 0 1-2.7648-51.8144c4.5056-15.5648 14.1312-27.8528 15.36-29.5936 20.7872-28.8768 52.736-54.9888 81.92-77.2096 15.2576-11.6736 31.5392-23.552 47.3088-35.1232 15.872-11.6736 31.4368-23.1424 46.4896-34.816 30.4128-23.7568 55.6032-46.08 72.704-67.7888 17.2032-21.7088 22.528-37.6832 22.528-49.664 0-17.8176-6.144-35.84-17.408-48.4352-10.24-11.264-28.7744-23.2448-64.512-23.2448-35.5328 0-54.1696 11.8784-64.3072 23.2448a73.3184 73.3184 0 0 0-17.5104 48.4352 61.5424 61.5424 0 0 1-122.88 0c0-43.52 14.336-92.16 49.152-130.6624 35.84-39.936 88.8832-63.7952 155.648-63.7952z";
+    const path3Raw = "M501.76 215.04c124.416 0 206.7456 65.3312 224.0512 151.8592l1.024 5.5296a41.3696 41.3696 0 0 1 0.1024 6.144V378.88c0 47.4112-12.9024 86.9376-36.7616 117.76a25.088 25.088 0 0 0 0 30.6176c23.8592 30.8224 36.864 70.3488 36.864 117.76v0.8192c0 2.56 0 3.7888-0.2048 5.12a32.768 32.768 0 0 1-0.8192 5.4272l-0.1024 0.7168C708.5056 743.6288 626.0736 808.96 501.76 808.96c-55.6032 0-98.5088-12.5952-131.9936-34.2016a214.3232 214.3232 0 0 1-62.464-64.9216 61.44 61.44 0 1 1 102.1952-68.096c9.3184 14.0288 16.384 22.9376 27.136 29.7984 10.0352 6.5536 28.672 14.5408 65.1264 14.5408 59.392 0 85.7088-20.2752 96.6656-37.2736a22.3232 22.3232 0 0 0 3.6864-8.8064 26.8288 26.8288 0 0 0 0.3072-13.312 52.4288 52.4288 0 0 0-9.4208-24.2688 56.6272 56.6272 0 0 0-25.8048-17.3056 161.792 161.792 0 0 0-38.0928-8.192l-18.1248-2.048a94.9248 94.9248 0 0 1-14.336-2.7648 62.8736 62.8736 0 0 1-45.2608-49.5616l-0.4096-6.144a63.0784 63.0784 0 0 1 0-8.8064l0.4096-6.2464a62.976 62.976 0 0 1 45.2608-49.5616 94.9248 94.9248 0 0 1 14.336-2.8672l18.1248-1.8432a161.792 161.792 0 0 0 38.0928-8.2944 56.5248 56.5248 0 0 0 25.8048-17.408 52.3264 52.3264 0 0 0 9.5232-24.2688 26.9312 26.9312 0 0 0-0.4096-13.312c-1.2288-5.12-2.048-6.3488-3.6864-8.8064-11.0592-16.9984-37.4784-37.1712-96.6656-37.1712-36.4544 0-55.0912 8.0896-65.1264 14.5408-10.6496 6.8608-17.8176 15.872-27.136 29.9008A61.44 61.44 0 0 1 307.2 314.0608c11.1616-16.6912 29.696-43.6224 62.464-64.9216 33.4848-21.6064 76.3904-34.0992 132.096-34.0992z";
+    const path4Raw = "M635.4944 215.2448c33.792 2.2528 59.4944 31.4368 57.344 65.3312l-14.5408 225.4848c-1.024 14.336 10.4448 26.5216 24.8832 26.5216a61.44 61.44 0 0 1 0 122.88c-5.5296 0-8.192 0-10.6496 0.4096a30.72 30.72 0 0 0-25.1904 23.552c-0.512 2.3552-0.7168 5.12-1.024 10.5472l-4.3008 61.6448a61.44 61.44 0 0 1-122.5728-8.0896l1.7408-25.8048c1.8432-27.5456 2.7648-41.3696-4.608-50.5856a30.6176 30.6176 0 0 0-3.3792-3.6864C524.288 655.36 510.5664 655.36 483.0208 655.36H341.2992a81.92 81.92 0 0 1-78.7456-104.7552l84.5824-291.2256a61.44 61.44 0 1 1 118.0672 34.2016l-47.7184 164.2496c-9.4208 32.256-14.1312 48.4352-6.9632 60.0064a30.72 30.72 0 0 0 3.3792 4.5056c9.216 10.1376 26.0096 10.1376 59.5968 10.1376h25.088c24.4736 0 36.6592 0 45.056-6.8608a30.72 30.72 0 0 0 3.4816-3.072c7.2704-7.9872 8.0896-20.2752 9.6256-44.6464l13.312-205.4144a61.44 61.44 0 0 1 65.3312-57.344z";
+
+
+    //variables
+
+    var sh = 4;   //shafts
+    var wa = 39;  //number of warp threads
+
+    var textSVGshafts = "";
+    var textSVGloom = "";
+
+    var precision = 3; //rounding precision
+
+    // all measurements are in millimeters
+    var w1 = 90; //width of the frame (the outer distance of the frame bars)
+    var w2 = 35; //width of the handle on the comb beyond the frame bars
+
+    var w3 = 10; //width of the part to put the shaft numbers
+    var h1 = 35; //height of the comb
+    var h2 = 10; //height of the addition to the comb on the bottom
+    var r3 = 2; //corner rounding radius
+    var d0 = 2.54; //distance between two warp threads
+
+    var dd = 0.6; //width of the gaps;
+
+    var d1 = 15; //length of the long gaps
+    var d2 = 5; //length of the short gaps
+    var r4 = 1; //radius of the circles in the pattern drawing
+
+    var lw1 = 20; //width of the frame bar
+    var lh1 = 20; //height of the frame bar
+
+    var lw2 = 20; //position of the centre of the frame bars from the sides
+    var lh2 = 20; //position of the centre of the frame bars from the bottom
+
+    var ld1 = 5; //length of the gaps on the top of the front and back of the frame
+    var ld3 = 5; //length of the gaps on the bottom of the front and back of the frame
+    var ld2 = 15; //length of the gaps on the middle comb
+
+    var ar = 2.5; //radius of the alignment holes
+    var fri = 4; //radius of the hole for the nut to fix the loom bars to the end plates
+    var fro = 6; //radius of the hole for the head of the nut to fix the loom bars to the end plates
+
+    const paramKeys = ["wa", "w1", "w2", "w3", "h1", "h2", "r3", "d0", "dd", "d1", "d2", "r4", "lw1", "lh1", "lw2", "lh2", "ld1", "ld2", "ld3", "ar", "fri", "fro"];
+
+    const paramDescriptions = {
+        wa: "Warp threads",
+        w1: "Frame width (mm)",
+        w2: "Handle width (mm)",
+        w3: "Shaft label width (mm)",
+        h1: "Comb height (mm)",
+        h2: "Bottom addition (mm)",
+        r3: "Corner rounding radius (mm)",
+        d0: "Thread spacing (mm)",
+        dd: "Gap width (mm)",
+        d1: "Long gap length (mm)",
+        d2: "Short gap length (mm)",
+        r4: "Circle radius (mm)",
+        lw1: "Frame bar width (mm)",
+        lh1: "Frame bar center position from sides (mm)",
+        lw2: "Frame bar center position from bottom (mm)",
+        lh2: "Frame bar height (mm)",
+        ld1: "Gap length front/back top (mm)",
+        ld2: "Gap length front/back bottom (mm)",
+        ld3: "Gap length middle (mm)",
+        ar: "Alignment hole radius (mm)",
+        fri: "Fixing screw radius",
+        fro: "Fixing screw head radius",
+    };
+
+    function setStatus(msg) {
+        const el = document.getElementById("status-msg");
+        if (el) {
+            el.textContent = msg || "";
+        }
+    }
+
+    function syncInputsFromState() {
+        const stateMap = {
+            wa: wa,
+            w1: w1,
+            w2: w2,
+            w3: w3,
+            h1: h1,
+            h2: h2,
+            r3: r3,
+            d0: d0,
+            dd: dd,
+            d1: d1,
+            d2: d2,
+            r4: r4,
+            lw1: lw1,
+            lh1: lh1,
+            lw2: lw2,
+            lh2: lh2,
+            ld1: ld1,
+            ld2: ld2,
+            ld3: ld3,
+            ar: ar,
+            fri: fri,
+            fro: fro
+        };
+        paramKeys.forEach(function (key) {
+            const el = document.getElementById("input-" + key);
+            if (el) {
+                el.value = stateMap[key];
+            }
+        });
+    }
+    var wat = [];
+    var selectionStart = null;
+    var selectionEnd = null;
+    var isDraggingCol = false;
+    var dragAnchorCol = null;
+    var colClipboard = null;
+
+    function makeColumn(colIndex) {
+        var col = [];
+        for (var j = 0; j < sh; j++) {
+            col.push(false);
+        }
+        col[colIndex % sh] = true;
+        return col;
+    }
+
+    function initWat() {
+        wat = [];
+        for (var i = 0; i < wa; i++) {
+            wat.push(makeColumn(i));
+        }
+    }
+
+    function resizeWat() {
+        while (wat.length < wa) {
+            wat.push(makeColumn(wat.length));
+        }
+        if (wat.length > wa) {
+            wat.length = wa;
+        }
+        clampSelection();
+    }
+
+    function getSelectedRange() {
+        if (selectionStart === null || selectionEnd === null) return null;
+        var min = Math.max(0, Math.min(selectionStart, selectionEnd));
+        var max = Math.min(wa - 1, Math.max(selectionStart, selectionEnd));
+        if (min > max) return null;
+        return { start: min, end: max };
+    }
+
+    function clampSelection() {
+        if (selectionStart === null || selectionEnd === null || wa <= 0) {
+            selectionStart = null;
+            selectionEnd = null;
+            updateToolbarState();
+            return;
+        }
+        selectionStart = Math.max(0, Math.min(wa - 1, selectionStart));
+        selectionEnd = Math.max(0, Math.min(wa - 1, selectionEnd));
+        updateToolbarState();
+    }
+
+    function setSelection(startCol, endCol) {
+        if (startCol === null || endCol === null) {
+            selectionStart = null;
+            selectionEnd = null;
+        } else {
+            selectionStart = Math.max(0, Math.min(wa - 1, startCol));
+            selectionEnd = Math.max(0, Math.min(wa - 1, endCol));
+        }
+        updateGridSelectionClasses();
+        updateToolbarState();
+    }
+
+    function updateGridSelectionClasses() {
+        var range = getSelectedRange();
+        var table = document.getElementById("threading-grid");
+        var allMarked = table.querySelectorAll(".selected-col");
+        allMarked.forEach(function (el) {
+            el.classList.remove("selected-col");
+        });
+        if (!range) return;
+
+        for (var c = range.start; c <= range.end; c++) {
+            var colEls = table.querySelectorAll('[data-col="' + c + '"]');
+            colEls.forEach(function (el) {
+                el.classList.add("selected-col");
+            });
+        }
+    }
+
+    function updateToolbarState() {
+        var range = getSelectedRange();
+        var hasSel = range !== null;
+
+        document.getElementById("copy-sel-btn").disabled = !hasSel;
+        document.getElementById("delete-sel-btn").disabled = !hasSel || wa <= 1;
+        document.getElementById("flip-h-btn").disabled = !hasSel;
+        document.getElementById("flip-v-btn").disabled = !hasSel;
+        document.getElementById("clear-sel-btn").disabled = !hasSel;
+        document.getElementById("paste-sel-btn").disabled = !(colClipboard && colClipboard.length > 0);
+
+        var statusEl = document.getElementById("selection-status");
+        if (!hasSel) {
+            statusEl.textContent = "No columns selected";
+        } else if (range.start === range.end) {
+            statusEl.textContent = "Selected: Warp " + (range.start + 1);
+        } else {
+            statusEl.textContent = "Selected: Warp " + (range.start + 1) + "–" + (range.end + 1) + " (" + (range.end - range.start + 1) + " cols)";
+        }
+    }
+
+    function syncWaInput() {
+        document.getElementById("input-wa").value = wa;
+    }
+
+    function renderThreadingGrid() {
+        var table = document.getElementById("threading-grid");
+        table.innerHTML = "";
+        var range = getSelectedRange();
+
+        var thead = document.createElement("thead");
+        var headRow = document.createElement("tr");
+        var corner = document.createElement("th");
+        corner.className = "row-label";
+        corner.textContent = "Shaft \ Warp";
+        headRow.appendChild(corner);
+
+        for (var col = 0; col < wa; col++) {
+            var th = document.createElement("th");
+            var isSelCol = range && col >= range.start && col <= range.end;
+            th.className = "col-header" + (isSelCol ? " selected-col" : "");
+            th.dataset.col = col;
+            th.textContent = (col + 1) % 5 === 0 || col === 0 ? (col + 1) : "";
+            th.title = "Warp " + (col + 1) + " (click or drag to select)";
+            headRow.appendChild(th);
+        }
+        thead.appendChild(headRow);
+        table.appendChild(thead);
+
+        var tbody = document.createElement("tbody");
+        for (var row = 0; row < sh; row++) {
+            var displayShaftNum = sh - row;
+            var tr = document.createElement("tr");
+            var rowHeader = document.createElement("th");
+            rowHeader.className = "row-label";
+            rowHeader.textContent = "Shaft " + displayShaftNum;
+            tr.appendChild(rowHeader);
+
+            for (var col = 0; col < wa; col++) {
+                var td = document.createElement("td");
+                var isSel = range && col >= range.start && col <= range.end;
+                td.className = "grid-cell" + (wat[col][row] ? " active" : "") + (isSel ? " selected-col" : "");
+                td.dataset.col = col;
+                td.dataset.row = row;
+                td.title = "Warp " + (col + 1) + ", " + rowHeader.textContent;
+                tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        updateToolbarState();
+    }
+
+    function bindGridEvents() {
+        var gridTable = document.getElementById("threading-grid");
+
+        gridTable.addEventListener("mousedown", function (event) {
+            var header = event.target.closest("th.col-header");
+            if (!header) return;
+
+            event.preventDefault();
+            var col = parseInt(header.dataset.col, 10);
+
+            if (event.shiftKey && selectionStart !== null) {
+                setSelection(selectionStart, col);
+                isDraggingCol = true;
+                dragAnchorCol = selectionStart;
+            } else {
+                isDraggingCol = true;
+                dragAnchorCol = col;
+                setSelection(col, col);
+            }
+        });
+
+        gridTable.addEventListener("mouseover", function (event) {
+            if (!isDraggingCol || dragAnchorCol === null) return;
+            var target = event.target.closest("th.col-header, td.grid-cell");
+            if (!target || target.dataset.col === undefined) return;
+            var col = parseInt(target.dataset.col, 10);
+            setSelection(dragAnchorCol, col);
+        });
+
+        document.addEventListener("mouseup", function () {
+            if (isDraggingCol) {
+                isDraggingCol = false;
+                dragAnchorCol = null;
+            }
+        });
+
+        gridTable.addEventListener("click", function (event) {
+            if (event.target.closest("th.col-header")) return;
+
+            var cell = event.target.closest("td.grid-cell");
+            if (!cell) return;
+
+            var col = parseInt(cell.dataset.col, 10);
+            var row = parseInt(cell.dataset.row, 10);
+
+            if (event.shiftKey && selectionStart !== null) {
+                setSelection(selectionStart, col);
+                return;
+            }
+
+            for (var s = 0; s < sh; s++) {
+                wat[col][s] = (s === row);
+            }
+
+            var colCells = this.querySelectorAll('td.grid-cell[data-col="' + col + '"]');
+            colCells.forEach(function (td) {
+                td.classList.toggle("active", parseInt(td.dataset.row, 10) === row);
+            });
+
+            writeSVG();
+        });
+
+        document.getElementById("insert-col-btn").addEventListener("click", function () {
+            var range = getSelectedRange();
+            var insertIndex = range ? range.start : wa;
+            wat.splice(insertIndex, 0, makeColumn(insertIndex));
+            wa = wat.length;
+            syncWaInput();
+            setSelection(insertIndex, insertIndex);
+            renderThreadingGrid();
+            writeSVG();
+        });
+
+        document.getElementById("copy-sel-btn").addEventListener("click", function () {
+            var range = getSelectedRange();
+            if (!range) return;
+            colClipboard = [];
+            for (var c = range.start; c <= range.end; c++) {
+                colClipboard.push(wat[c].slice());
+            }
+            updateToolbarState();
+        });
+
+        document.getElementById("paste-sel-btn").addEventListener("click", function () {
+            if (!colClipboard || colClipboard.length === 0) return;
+            var range = getSelectedRange();
+            var pasteStart = range ? range.start : wa;
+
+            for (var k = 0; k < colClipboard.length; k++) {
+                var targetCol = pasteStart + k;
+                var copyCol = colClipboard[k].slice();
+                if (targetCol < wat.length) {
+                    wat[targetCol] = copyCol;
+                } else {
+                    wat.push(copyCol);
+                }
+            }
+
+            wa = wat.length;
+            syncWaInput();
+            setSelection(pasteStart, pasteStart + colClipboard.length - 1);
+            renderThreadingGrid();
+            writeSVG();
+        });
+
+        document.getElementById("delete-sel-btn").addEventListener("click", function () {
+            var range = getSelectedRange();
+            if (!range || wa <= 1) return;
+
+            var deleteCount = range.end - range.start + 1;
+            if (deleteCount >= wa) {
+                deleteCount = wa - 1;
+            }
+
+            wat.splice(range.start, deleteCount);
+            wa = wat.length;
+            syncWaInput();
+
+            if (wa > 0) {
+                var newFocus = Math.min(range.start, wa - 1);
+                setSelection(newFocus, newFocus);
+            } else {
+                setSelection(null, null);
+            }
+
+            renderThreadingGrid();
+            writeSVG();
+        });
+
+        document.getElementById("flip-h-btn").addEventListener("click", function () {
+            var range = getSelectedRange();
+            if (!range) return;
+
+            var left = range.start;
+            var right = range.end;
+            while (left < right) {
+                var temp = wat[left];
+                wat[left] = wat[right];
+                wat[right] = temp;
+                left++;
+                right--;
+            }
+
+            renderThreadingGrid();
+            writeSVG();
+        });
+
+        document.getElementById("flip-v-btn").addEventListener("click", function () {
+            var range = getSelectedRange();
+            if (!range) return;
+
+            for (var c = range.start; c <= range.end; c++) {
+                var flipped = new Array(sh);
+                for (var r = 0; r < sh; r++) {
+                    flipped[sh - 1 - r] = wat[c][r];
+                }
+                wat[c] = flipped;
+            }
+
+            renderThreadingGrid();
+            writeSVG();
+        });
+
+        document.getElementById("clear-sel-btn").addEventListener("click", function () {
+            setSelection(null, null);
+        });
+    }
+
+    function normalizeLabel(label) {
+        return String(label || "")
+            .toLowerCase()
+            .replace(/\s+/g, " ")
+            .trim();
+    }
+
+    function buildLabelToKeyMap() {
+        var map = {};
+        paramKeys.forEach(function (key) {
+            map[normalizeLabel(paramDescriptions[key])] = key;
+            map[normalizeLabel(key)] = key;
+        });
+        map["shafts"] = "__shafts__";
+        map["sh"] = "__shafts__";
+        map["number of shafts"] = "__shafts__";
+        map["number of warp threads"] = "wa";
+        map["width of the frame (mm)"] = "w1";
+        map["width of the handle (mm)"] = "w2";
+        map["width of the shaft label area (mm)"] = "w3";
+        map["height of the comb (mm)"] = "h1";
+        map["bottom addition height (mm)"] = "h2";
+        map["corner rounding radius (mm)"] = "r3";
+        map["distance between warp threads (mm)"] = "d0";
+        map["gap width (mm)"] = "dd";
+        map["long gap length (mm)"] = "d1";
+        map["short gap length (mm)"] = "d2";
+        map["pattern circle radius (mm)"] = "r4";
+        map["corner radius (mm)"] = "r3";
+        map["thread gap width (mm)"] = "dd";
+        map["frame bar center position from sides (mm)"] = "lw2";
+        map["frame bar center position from bottom (mm)"] = "lh2";
+        map["aligment hole radius (mm)"] = "ar";
+        map["fixing hole radius (mm)"] = "fr";
+        map["fixing hole radius"] = "fr";
+        return map;
+    }
+
+    function serializeDraftToText() {
+        var stateMap = {
+            wa: wa,
+            w1: w1,
+            w2: w2,
+            w3: w3,
+            h1: h1,
+            h2: h2,
+            r3: r3,
+            d0: d0,
+            dd: dd,
+            d1: d1,
+            d2: d2,
+            r4: r4,
+            lw1: lw1,
+            lh1: lh1,
+            lw2: lw2,
+            lh2: lh2,
+            ld1: ld1,
+            ld2: ld2,
+            ld3: ld3,
+            ar: ar,
+            fri: fri,
+            fro: fro
+        };
+        var lines = [];
+        lines.push("# Four-Shaft Frame Loom Draft");
+        paramKeys.forEach(function (key) {
+            lines.push(paramDescriptions[key] + ": " + stateMap[key]);
+        });
+        lines.push("");
+        lines.push("[threading]");
+        lines.push("# Each line shows Warp <index>: <shaft numbers 1..N, or 0 if none> | <0/1 per shaft>");
+
+        for (var c = 0; c < wa; c++) {
+            var activeShafts = [];
+            var bits = [];
+            for (var r = 0; r < sh; r++) {
+                var isOn = Boolean(wat[c] && wat[c][r]);
+                bits.push(isOn ? "1" : "0");
+                if (isOn) {
+                    activeShafts.push(r + 1);
+                }
+            }
+            var shaftSummary = activeShafts.length > 0 ? activeShafts.join(",") : "0";
+            lines.push("Warp " + (c + 1) + ": " + shaftSummary + " | " + bits.join(" "));
+        }
+
+        return lines.join("\n") + "\n";
+    }
+    function parseDraftFromText(text) {
+        var rawLines = text.split(/\r?\n/);
+        var parsedParams = {};
+        var parsedShafts = sh;
+        var parsedCols = [];
+        var inThreading = false;
+        var labelMap = buildLabelToKeyMap();
+
+        for (var idx = 0; idx < rawLines.length; idx++) {
+            var line = rawLines[idx].trim();
+            if (!line || line.startsWith("#")) continue;
+
+            if (line.toLowerCase() === "[threading]") {
+                inThreading = true;
+                continue;
+            }
+
+            if (!inThreading) {
+                var colonIdx = line.indexOf(":");
+                if (colonIdx !== -1) {
+                    var rawLabel = line.slice(0, colonIdx).trim();
+                    var valStr = line.slice(colonIdx + 1).trim();
+                    var numVal = parseFloat(valStr);
+                    if (!Number.isNaN(numVal)) {
+                        var mapped = labelMap[normalizeLabel(rawLabel)];
+                        if (mapped === "__shafts__") {
+                            parsedShafts = Math.max(1, Math.floor(numVal));
+                        } else if (mapped && paramKeys.indexOf(mapped) !== -1) {
+                            parsedParams[mapped] = numVal;
+                        }
+                    }
+                }
+            } else {
+                var body = line.replace(/^warp\s+\d+\s*:\s*/i, "");
+                var pipeSplit = body.split("|");
+                var leftPart = pipeSplit[0].trim();
+                var rightPart = pipeSplit.length > 1 ? pipeSplit[1].trim() : "";
+
+                var colArr = new Array(parsedShafts).fill(false);
+                var usedBits = false;
+
+                if (rightPart) {
+                    var tokens = rightPart.split(/\s+/);
+                    if (tokens.length > 0 && tokens.every(function (t) { return t === "0" || t === "1"; })) {
+                        usedBits = true;
+                        for (var b = 0; b < Math.min(parsedShafts, tokens.length); b++) {
+                            colArr[b] = (tokens[b] === "1");
+                        }
+                    }
+                }
+
+                if (!usedBits && leftPart && leftPart !== "0") {
+                    var parts = leftPart.split(/[,\s]+/);
+                    for (var p = 0; p < parts.length; p++) {
+                        var sNum = parseInt(parts[p], 10);
+                        if (!Number.isNaN(sNum) && sNum >= 1 && sNum <= parsedShafts) {
+                            colArr[sNum - 1] = true;
+                        }
+                    }
+                }
+
+                parsedCols.push(colArr);
+            }
+        }
+
+        if (parsedCols.length === 0 && typeof parsedParams.wa !== "number") {
+            throw new Error("No valid loom parameters or threading rows found.");
+        }
+
+        sh = 4;
+
+        if (typeof parsedParams.w1 === "number") w1 = parsedParams.w1;
+        if (typeof parsedParams.w2 === "number") w2 = parsedParams.w2;
+        if (typeof parsedParams.w3 === "number") w3 = parsedParams.w3;
+        if (typeof parsedParams.h1 === "number") h1 = parsedParams.h1;
+        if (typeof parsedParams.h2 === "number") h2 = parsedParams.h2;
+        if (typeof parsedParams.r3 === "number") r3 = Math.max(0, parsedParams.r3);
+        if (typeof parsedParams.d0 === "number") d0 = parsedParams.d0;
+        if (typeof parsedParams.dd === "number") dd = parsedParams.dd;
+        if (typeof parsedParams.d1 === "number") d1 = parsedParams.d1;
+        if (typeof parsedParams.d2 === "number") d2 = parsedParams.d2;
+        if (typeof parsedParams.r4 === "number") r4 = Math.max(0.01, parsedParams.r4);
+        if (typeof parsedParams.lw1 === "number") lw1 = parsedParams.lw1;
+        if (typeof parsedParams.lh1 === "number") lh1 = parsedParams.lh1;
+        if (typeof parsedParams.lw2 === "number") lw2 = parsedParams.lw2;
+        if (typeof parsedParams.lh2 === "number") lh2 = parsedParams.lh2;
+        if (typeof parsedParams.ld1 === "number") ld1 = parsedParams.ld1;
+        if (typeof parsedParams.ld2 === "number") ld2 = parsedParams.ld2;
+        if (typeof parsedParams.ld3 === "number") ld3 = parsedParams.ld3;
+        if (typeof parsedParams.ar === "number") ar = parsedParams.ar;
+        if (typeof parsedParams.fri === "number") fri = parsedParams.fri;
+        if (typeof parsedParams.fro === "number") fro = parsedParams.fro;
+
+        if (parsedCols.length > 0) {
+            wa = parsedCols.length;
+            wat = parsedCols.map(function (col) {
+                var fixed = new Array(4).fill(false);
+                for (var s = 0; s < Math.min(4, col.length); s++) {
+                    fixed[s] = Boolean(col[s]);
+                }
+                return fixed;
+            });
+        } else if (typeof parsedParams.wa === "number") {
+            wa = Math.max(1, Math.floor(parsedParams.wa));
+            initWat();
+        }
+
+        colClipboard = null;
+        setSelection(null, null);
+syncInputsFromState();
+        renderThreadingGrid();
+        writeSVG();
+    }
+
+    function downloadFile(content, filename, mimeType) {
+        var blob = new Blob([content], { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () {
+            URL.revokeObjectURL(url);
+        }, 100);
+    }
+
+    initWat();
+    renderThreadingGrid();
+    bindGridEvents();
+
+    function writeSVG() {
+        var i;
+        var j;
+        
+        var r1 = (d0 - dd) / 2;
+        var r2 = dd / 2;
+        var d4 = 2 * r4;
+        var d5 = w3 / 2;
+        var d6 = d5;
+        var fs = h1 / 4 * 0.8; // font size
+        var temp = 0;
+        var tempx = 0;
+        var tempy = 0;
+        var starty = 0;
+        var skip = 5;
+        var lw0 = w1 + 2*lw2 - lw1;
+
+        var totalWidth = w1 + 2 * w2;
+        var totalHeight = (lh2 + lh1/2 + h1 +ld2 - d1) + (2*lh2 + skip) + 3*(lh2 + lh1/2 + h1 +ld1 - d1 + skip);
+
+        var view = `${0} ${0} ${totalWidth} ${totalHeight}`;
+        document.getElementById('imageSVGloom').setAttribute("viewBox", view);
+
+        var text1 = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + totalWidth + " " + totalHeight + "\" width=\"" + totalWidth + "mm\" height=\"" + totalHeight + "mm\">";
+        var text2 = "\n\n</svg>\n";
+        var text = "";
+
+// loom middle plate
+        text = text += "\n\n <path\n  d=\"\n";
+        temp = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   M " + temp.toFixed(precision) + " 0\n";
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld2 - d1 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+
+        if ((r1 + r2) < ld3) {
+            for (i = 0; i < wa; i++) {
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " -" + r1.toString() + "\n";
+                temp = ld3 - r1 - r2;
+                text = text + "   v -" + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " -" + r2.toString() + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " " + r2.toString() + "\n";
+                text = text + "   v " + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " " + r1.toString() + "\n";
+                temp = (w1 + w2 * 2 - wa * d0) / 2 - i * d0 + wa*d0 -d0;
+                text = text + "   H " + temp.toFixed(precision) + "\n";
+             }
+        }
+        temp = (w1 + w2*2 - lw0) / 2 + r3;
+        text = text + "   H " + temp.toFixed(precision) + " \n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld2 - d1 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+        temp = (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   H " + temp.toFixed(precision) + "\n";        
+
+        for (i = 0; i < wa ; i++) {
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            temp = ld2 - r1 - r2;
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw2 - lw1/2;
+        tempy = h1 + ld2 - d1;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   h " + lw1 + "\n";
+        text = text + "   v " + lh1 + "\n";
+        text = text + "   h -" + lw1 + "\n";
+        text = text + "   v -" + lh1 + "\n";
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw0 - lw2 - lw1/2;
+        tempy = h1 + ld2 - d1;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   h " + lw1 + "\n";
+        text = text + "   v " + lh1 + "\n";
+        text = text + "   h -" + lw1 + "\n";
+        text = text + "   v -" + lh1 + "\n";
+
+        text = text + "   Z\n"
+
+        if (ar > 0){
+            tempx = (w1 + 2*w2)/2 - (w1 - 2*lw1)/4 - ar;
+            tempy = h1 + ld2 - d1 +lh1/2;
+            temp = 2*ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+
+            tempx = (w1 + 2*w2)/2 + (w1 - 2*lw1)/4 -ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+        }
+
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+
+
+// extra support
+
+        starty = lh2 + lh1/2 + h1 +ld2 - d1 + skip;
+
+        text = text += "\n\n <path\n  d=\"\n";
+        tempx = (w1 + 2*w2 -lw0)/2 + r3;
+        text = text + "   M " + tempx.toFixed(precision) + " " + starty.toFixed(precision) + "\n"
+        temp = lw0 - 2*r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = 2*lh2 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+
+        if ((r1 + r2) < ld3) {
+            for (i = 0; i < wa; i++) {
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " -" + r1.toString() + "\n";
+                temp = ld3 - r1 - r2;
+                text = text + "   v -" + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " -" + r2.toString() + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " " + r2.toString() + "\n";
+                text = text + "   v " + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " " + r1.toString() + "\n";
+                temp = (w1 + w2 * 2 - wa * d0) / 2 - i * d0 + wa*d0 -d0;
+                text = text + "   H " + temp.toFixed(precision) + "\n";
+             }
+        }
+        temp = (w1 + w2*2 - lw0) / 2 + r3;
+        text = text + "   H " + temp.toFixed(precision) + " \n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = 2*lh2 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + 2*w2 -lw0)/2 + lw2 - lw1/2;
+        tempy = starty + lh2 - lh1/2;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   h " + lw1 + "\n";
+        text = text + "   v " + lh1 + "\n";
+        text = text + "   h -" + lw1 + "\n";
+        text = text + "   v -" + lh1 + "\n";
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + 2*w2 + lw0)/2 - lw2 - lw1/2;
+        tempy = starty + lh2 - lh1/2;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   h " + lw1 + "\n";
+        text = text + "   v " + lh1 + "\n";
+        text = text + "   h -" + lw1 + "\n";
+        text = text + "   v -" + lh1 + "\n";
+
+        text = text + "   Z\n"
+
+        if (ar > 0){
+            tempx = (w1 + 2*w2)/2 - (w1 - 2*lw1)/4 - ar;
+            tempy = starty + lh2;
+            temp = 2*ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+
+            tempx = (w1 + 2*w2)/2 + (w1 - 2*lw1)/4 -ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+        }
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+// loom end plate 1
+
+        starty = (lh2 + lh1/2 + h1 +ld2 - d1 + skip) + (2*lh2 + skip);
+
+        text = text += "\n\n <path\n  d=\"\n";
+        tempx = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2; 
+        text = text + "   M " + tempx.toFixed(precision) + " " + starty.toFixed(precision) + "\n"
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld1 - d1 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+
+        if ((r1 + r2) < ld3) {
+            for (i = 0; i < wa; i++) {
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " -" + r1.toString() + "\n";
+                temp = ld3 - r1 - r2;
+                text = text + "   v -" + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " -" + r2.toString() + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " " + r2.toString() + "\n";
+                text = text + "   v " + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " " + r1.toString() + "\n";
+                temp = (w1 + w2 * 2 - wa * d0) / 2 - i * d0 + wa*d0 -d0;
+                text = text + "   H " + temp.toFixed(precision) + "\n";
+             }
+        }
+        temp = (w1 + w2*2 - lw0) / 2 + r3;
+        text = text + "   H " + temp.toFixed(precision) + " \n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld1 - d1 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+        temp = (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   H " + temp.toFixed(precision) + "\n";        
+
+        for (i = 0; i < wa ; i++) {
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            temp = ld1 - r1 - r2;
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw2 - lw1/2;
+        tempy = h1 + ld1 - d1 + starty;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   h " + lw1 + "\n";
+        text = text + "   v " + lh1 + "\n";
+        text = text + "   h -" + lw1 + "\n";
+        text = text + "   v -" + lh1 + "\n";
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw0 - lw2 - lw1/2;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   h " + lw1 + "\n";
+        text = text + "   v " + lh1 + "\n";
+        text = text + "   h -" + lw1 + "\n";
+        text = text + "   v -" + lh1 + "\n";
+
+        text = text + "   Z\n"
+
+        if (ar > 0){
+            tempx = (w1 + 2*w2)/2 - (w1 - 2*lw1)/4 - ar;
+            tempy = h1 + ld1 - d1 +lh1/2 +starty;
+            temp = 2*ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+
+            tempx = (w1 + 2*w2)/2 + (w1 - 2*lw1)/4 -ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+        }
+
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+
+
+
+// loom end plate 2
+        starty = (lh2 + lh1/2 + h1 +ld2 - d1 + skip) + (2*lh2 + skip) + (lh2 + lh1/2 + h1 +ld1 - d1 + skip);        
+        
+        text = text += "\n\n <path\n  d=\"\n";
+        tempx = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   M " + tempx.toFixed(precision) + " " + starty.toFixed(precision) + "\n"
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld1 - d1 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+
+        if ((r1 + r2) < ld3) {
+            for (i = 0; i < wa; i++) {
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " -" + r1.toString() + "\n";
+                temp = ld3 - r1 - r2;
+                text = text + "   v -" + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " -" + r2.toString() + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " " + r2.toString() + "\n";
+                text = text + "   v " + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " " + r1.toString() + "\n";
+                temp = (w1 + w2 * 2 - wa * d0) / 2 - i * d0 + wa*d0 -d0;
+                text = text + "   H " + temp.toFixed(precision) + "\n";
+             }
+        }
+        temp = (w1 + w2*2 - lw0) / 2 + r3;
+        text = text + "   H " + temp.toFixed(precision) + " \n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld1 - d1 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+        temp = (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   H " + temp.toFixed(precision) + "\n";        
+
+        for (i = 0; i < wa ; i++) {
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            temp = ld1 - r1 - r2;
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"
+
+        if (ar > 0){
+            tempx = (w1 + 2*w2)/2 - (w1 - 2*lw1)/4 - ar;
+            tempy = h1 + ld1 - d1 +lh1/2 +starty;
+            temp = 2*ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+
+            tempx = (w1 + 2*w2)/2 + (w1 - 2*lw1)/4 -ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+        }
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw2 - fri;
+        tempy = h1 + ld1 - d1 +lh1/2 +starty;
+        temp = 2*fri;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   a " + fri.toString() + " " + fri.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+        text = text + "   a " + fri.toString() + " " + fri.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw0 - lw2 -fri;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   a " + fri.toString() + " " + fri.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+        text = text + "   a " + fri.toString() + " " + fri.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+        text = text + "   Z\n"
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        textSVGloom = text1 + text + text2;
+        document.getElementById("imageSVGloom").innerHTML = text;
+        document.getElementById("textSVGloom").value = textSVGloom;
+
+// loom end plate 3
+        starty = (lh2 + lh1/2 + h1 +ld2 - d1 + skip) + (2*lh2 + skip) + 2*(lh2 + lh1/2 + h1 +ld1 - d1 + skip);        
+        
+        text = text += "\n\n <path\n  d=\"\n";
+        tempx = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   M " + tempx.toFixed(precision) + " " + starty.toFixed(precision) + "\n"
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld1 - d1 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = (lw0 - wa * d0) / 2 - r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+
+        if ((r1 + r2) < ld3) {
+            for (i = 0; i < wa; i++) {
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " -" + r1.toString() + "\n";
+                temp = ld3 - r1 - r2;
+                text = text + "   v -" + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " -" + r2.toString() + "\n";
+                text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 -" + r2.toString() + " " + r2.toString() + "\n";
+                text = text + "   v " + temp.toFixed(precision) + "\n";
+                text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 -" + r1.toString() + " " + r1.toString() + "\n";
+                temp = (w1 + w2 * 2 - wa * d0) / 2 - i * d0 + wa*d0 -d0;
+                text = text + "   H " + temp.toFixed(precision) + "\n";
+             }
+        }
+        temp = (w1 + w2*2 - lw0) / 2 + r3;
+        text = text + "   H " + temp.toFixed(precision) + " \n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 + lh2 + lh1/2 + ld1 - d1 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+        temp = (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   H " + temp.toFixed(precision) + "\n";        
+
+        for (i = 0; i < wa ; i++) {
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            temp = ld1 - r1 - r2;
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"
+
+        if (ar > 0){
+            tempx = (w1 + 2*w2)/2 - (w1 - 2*lw1)/4 - ar;
+            tempy = h1 + ld1 - d1 +lh1/2 +starty;
+            temp = 2*ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+
+            tempx = (w1 + 2*w2)/2 + (w1 - 2*lw1)/4 -ar;
+            text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+            text = text + "   a " + ar.toString() + " " + ar.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+            text = text + "   Z\n"
+        }
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw2 - fro;
+        tempy = h1 + ld1 - d1 +lh1/2 +starty;
+        temp = 2*fro;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   a " + fro.toString() + " " + fro.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+        text = text + "   a " + fro.toString() + " " + fro.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+        text = text + "   Z\n"
+
+        tempx = (w1 + w2*2 - lw0) / 2 + lw0 - lw2 -fro;
+        text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+        text = text + "   a " + fro.toString() + " " + fro.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+        text = text + "   a " + fro.toString() + " " + fro.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+
+        text = text + "   Z\n"
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        textSVGloom = text1 + text + text2;
+        document.getElementById("imageSVGloom").innerHTML = text;
+        document.getElementById("textSVGloom").value = textSVGloom;
+
+// ----------------------------------------------------------------
+
+        totalWidth = w1 + 2 * w2;
+        temp = 0;
+        tempx = 0;
+        tempy = 0;
+        starty = 0;
+        totalHeight = 4 * (h1 + h2) + 3 * skip;
+
+        view = `${0} ${0} ${totalWidth} ${totalHeight}`;
+        document.getElementById('imageSVGshafts').setAttribute("viewBox", view);
+
+        var text1 = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 " + totalWidth + " " + totalHeight + "\" width=\"" + totalWidth + "mm\" height=\"" + totalHeight + "mm\">";
+        var text2 = "\n\n</svg>\n";
+        var text = "";
+
+
+
+
+// first comb
+        text = text += "\n\n <path\n  d=\"\n";
+        temp = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2;
+        text = text + "   M " + temp.toFixed(precision) + " 0\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 + h2 - h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h2 - r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+
+        text = text + "   h -" + w1.toString() + "\n";
+
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 + h2 - h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+
+        for (i = 0; i < wa; i++) {
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            if (wat[i][3]) { temp = d2 - r1 - r2; } else { temp = d1 - r1 - r2; }
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"       
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        tempx = w1 + 2 * w2 - d5;
+        tempy = h1/8;
+        text = text + svgpath(path1Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        tempx = d6;
+        text = text + svgpath(path1Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        temp = d4;
+        for (i = 0; i < wa; i++) {
+            for (j = 0; j < 4; j++) {
+                if (wat[i][j]) {
+                    tempx = ((w1 + 2 * w2) - (wa - 1) * d0) / 2 + i * d0 - r4;
+                    tempy = d1 + (h1 - d1 - 3 * d4) / 2 + j * d4;
+                    text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+                    text = text + "   Z\n"
+                }
+            }
+        }
+
+        text = text + "  \"\n  style=\"fill:red;fill-rule:evenodd;stroke:blue\" \n />\n\n";
+
+
+// second comb
+        temp = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2;
+        starty = h1 + h2 + skip;
+        text = text += "\n\n <path\n  d=\"\n";
+        text = text + "   M " + temp.toFixed(precision) + " " + starty.toFixed(precision) + "\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - w3 - r3;
+
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 + h2 - 2 * h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h2 - r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+
+        text = text + "   h -" + w1.toString() + "\n";
+
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = h1 + h2 - 2 * h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = w3 - 2 * r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 " + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - w3 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+
+        for (i = 0; i < wa; i++) {
+            temp = (d0 - 2 * r1 - 2 * r2) / 2;
+            text = text + "   h " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            if (wat[i][2]) { temp = d2 - r1 - r2; } else { temp = d1 - r1 - r2; }
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        tempx = w1 + 2 * w2 - d5;
+        tempy = h1/8 +  h1/4 + starty;
+        text = text + svgpath(path2Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        tempx = d6;
+        text = text + svgpath(path2Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        temp = d4;
+        for (i = 0; i < wa; i++) {
+            for (j = 0; j < 4; j++) {
+                if (wat[i][j]) {
+                    tempx = ((w1 + 2 * w2) - (wa - 1) * d0) / 2 + i * d0 - r4;
+                    tempy = d1 + (h1 - d1 - 3 * d4) / 2 + j * d4 + starty;
+                    text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+                    text = text + "   Z\n"
+                }
+            }
+        }
+
+        text = text + "  \"\n  style=\"fill:red;fill-rule:evenodd;stroke:blue\" \n />\n\n";
+
+
+// third comb
+        temp = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2;
+        starty = 2 * (h1 + h2 + skip);
+        text = text += "\n\n <path\n  d=\"\n";
+        text = text + "   M " + temp.toFixed(precision) + " " + starty.toFixed(precision) + "\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - w3 - r3;
+
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = 2 * h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = h1 + h2 - 3 * h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h2 - r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+
+        text = text + "   h -" + w1.toString() + "\n";
+
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = h1 + h2 - 3 * h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = w3 - 2 * r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 " + r3.toString() + " -" + r3.toString() + "\n";
+        temp = 2 * h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - w3 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+
+        for (i = 0; i < wa; i++) {
+            temp = (d0 - 2 * r1 - 2 * r2) / 2;
+            text = text + "   h " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            if (wat[i][1]) { temp = d2 - r1 - r2; } else { temp = d1 - r1 - r2; }
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        tempx = w1 + 2 * w2 - d5;
+        tempy = h1/8 +  2*h1/4 + starty;
+        text = text + svgpath(path3Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        tempx = d6;
+        text = text + svgpath(path3Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        temp = d4;
+        for (i = 0; i < wa; i++) {
+            for (j = 0; j < 4; j++) {
+                if (wat[i][j]) {
+                    tempx = ((w1 + 2 * w2) - (wa - 1) * d0) / 2 + i * d0 - r4;
+                    tempy = d1 + (h1 - d1 - 3 * d4) / 2 + j * d4 + starty;
+                    text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+                    text = text + "   Z\n"
+                }
+            }
+        }
+
+        text = text + "  \"\n  style=\"fill:red;fill-rule:evenodd;stroke:blue\" \n />\n\n";
+
+// fourth comb
+        temp = wa * d0 + (w1 + w2 * 2 - wa * d0) / 2;
+        starty = 3 * (h1 + h2 + skip);
+        text = text += "\n\n <path\n  d=\"\n";
+        text = text + "   M " + temp.toFixed(precision) + " " + starty.toFixed(precision) + "\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - w3 - r3;
+
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = 3 * h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 " + r3.toString() + " " + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " " + r3.toString() + "\n";
+
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = h2 - 2 * r3;
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h2 - r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+
+        text = text + "   h -" + w1.toString() + "\n";
+
+        text = text + "   v " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " " + r3.toString() + "\n";
+        temp = w2 - w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = h2 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = w3 - 2 * r3;
+        text = text + "   h -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 -" + r3.toString() + " -" + r3.toString() + "\n";
+        temp = h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = w3 - 2 * r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 0 " + r3.toString() + " -" + r3.toString() + "\n";
+        temp = 3 * h1 / 4 - 2 * r3;
+        text = text + "   v -" + temp.toFixed(precision) + "\n";
+        text = text + "   a " + r3.toString() + " " + r3.toString() + " 0 0 1 " + r3.toString() + " -" + r3.toString() + "\n";
+
+        temp = (w1 + w2 * 2 - wa * d0) / 2 - w3 - r3;
+        text = text + "   h " + temp.toFixed(precision) + "\n";
+
+        for (i = 0; i < wa; i++) {
+            temp = (d0 - 2 * r1 - 2 * r2) / 2;
+            text = text + "   h " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " " + r1.toString() + "\n";
+            if (wat[i][0]) { temp = d2 - r1 - r2; } else { temp = d1 - r1 - r2; }
+            text = text + "   v " + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " " + r2.toString() + "\n";
+            text = text + "   a " + r2.toString() + " " + r2.toString() + " 0 0 0 " + r2.toString() + " -" + r2.toString() + "\n";
+            text = text + "   v -" + temp.toFixed(precision) + "\n";
+            text = text + "   a " + r1.toString() + " " + r1.toString() + " 0 0 1 " + r1.toString() + " -" + r1.toString() + "\n";
+            temp = (w1 + w2 * 2 - wa * d0) / 2 + i * d0 + d0;
+            text = text + "   H " + temp.toFixed(precision) + "\n";
+        }
+
+        text = text + "   Z\n"
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        tempx = w1 + 2 * w2 - d5;
+        tempy = h1/8 +  3*h1/4 + starty;
+        text = text + svgpath(path4Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        tempx = d6;
+        text = text + svgpath(path4Raw)
+        .translate(-512, -512)
+        .scale(fs/1024)
+        .translate(tempx, tempy)
+        .round(2)
+        .toString(); 
+
+        text = text + "  \"\n  style=\"fill:yellow;fill-rule:evenodd;stroke:black\" \n />\n\n";
+
+        text = text += "\n\n <path\n  d=\"\n";
+
+        temp = d4;
+        for (i = 0; i < wa; i++) {
+            for (j = 0; j < 4; j++) {
+                if (wat[i][j]) {
+                    tempx = ((w1 + 2 * w2) - (wa - 1) * d0) / 2 + i * d0 - r4;
+                    tempy = d1 + (h1 - d1 - 3 * d4) / 2 + j * d4 + starty;
+                    text = text + "   M " + tempx.toFixed(precision) + " " + tempy.toFixed(precision) + "\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 " + temp.toFixed(precision) + " 0\n";
+                    text = text + "   a " + r4.toString() + " " + r4.toString() + " 0 0 1 -" + temp.toFixed(precision) + " 0\n";
+                    text = text + "   Z\n"
+                }
+            }
+        }
+
+        text = text + "  \"\n  style=\"fill:red;fill-rule:evenodd;stroke:blue\" \n />\n\n";
+
+        textSVGshafts = text1 + text + text2;
+        document.getElementById("imageSVGshafts").innerHTML = text;
+        document.getElementById("textSVGshafts").value = textSVGshafts;
+    }
+
+    function bindInputs() {
+        paramKeys.forEach(function (key) {
+            const input = document.getElementById("input-" + key);
+            input.addEventListener("input", function () {
+                const parsed = parseFloat(input.value);
+                if (Number.isNaN(parsed)) return;
+
+                if (key === "wa") {
+                    const intVal = Math.max(1, Math.floor(parsed));
+                    wa = intVal;
+                    resizeWat();
+                    renderThreadingGrid();
+                } else if (key === "w1") {
+                    w1 = parsed;
+                } else if (key === "w2") {
+                    w2 = parsed;
+                } else if (key === "w3") {
+                    w3 = parsed;
+                } else if (key === "h1") {
+                    h1 = parsed;
+                } else if (key === "h2") {
+                    h2 = parsed;
+                } else if (key === "r3") {
+                    r3 = Math.max(0, parsed);
+                } else if (key === "d0") {
+                    d0 = parsed;
+                } else if (key === "dd") {
+                    dd = parsed;
+                } else if (key === "d1") {
+                    d1 = parsed;
+                } else if (key === "d2") {
+                    d2 = parsed;
+                } else if (key === "lw1") {
+                    lw1 = parsed;
+                } else if (key === "lw2") {
+                    lw2 = parsed;
+                } else if (key === "lh1") {
+                    lh1 = parsed;
+                } else if (key === "lh2") {
+                    lh2 = parsed;
+                } else if (key === "ld1") {
+                    ld1 = parsed;
+                } else if (key === "ld2") {
+                    ld2 = parsed;
+                } else if (key === "ld3") {
+                    ld3 = parsed;
+                } else if (key === "ar") {
+                    ar = parsed;
+                } else if (key === "fro") {
+                    fro = parsed;
+                } else if (key === "fri") {
+                    fri = parsed;
+                } else if (key === "r4") {
+                    r4 = Math.max(0.01, parsed);
+                }
+
+                writeSVG();
+            });
+        });
+
+        document.getElementById("save-txt-btn").addEventListener("click", function () {
+            var content = serializeDraftToText();
+            downloadFile(content, "loom-draft.txt", "text/plain;charset=utf-8");
+            setStatus("Saved loom-draft.txt");
+        });
+
+        var fileInput = document.getElementById("load-txt-input");
+        document.getElementById("load-txt-btn").addEventListener("click", function () {
+            fileInput.value = "";
+            fileInput.click();
+        });
+
+        fileInput.addEventListener("change", function (event) {
+            var file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function (loadEvent) {
+                try {
+                    parseDraftFromText(String(loadEvent.target.result || ""));
+                    setStatus("Loaded " + file.name);
+                } catch (err) {
+                    setStatus("Error loading file: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+        });
+
+        document.getElementById("save-svg-shafts-btn").addEventListener("click", function () {
+            writeSVG();
+            downloadFile(textSVGshafts, "four-shaft-loom-shafts.svg", "image/svg+xml;charset=utf-8");
+            setStatus("Saved four-shaft-loom-shafts.svg");
+        });
+        document.getElementById("save-svg-loom-btn").addEventListener("click", function () {
+            writeSVG();
+            downloadFile(textSVGloom, "four-shaft-loom-frame.svg", "image/svg+xml;charset=utf-8");
+            setStatus("Saved four-shaft-loom-frame.svg");
+        });
+    }
+
+    const screenIds = [
+        "welcome-screen",
+        "guide-adjust-screen",
+        "guide-edit-screen",
+        "guide-export-screen",
+        "designer-screen"
+    ];
+
+    function showScreen(targetId) {
+        screenIds.forEach(function (id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.classList.toggle("hidden", id !== targetId);
+            }
+        });
+        if (targetId === "designer-screen") {
+            writeSVG();
+        }
+        window.scrollTo(0, 0);
+    }
+
+    document.getElementById("open-guide-adjust-btn").addEventListener("click", function () {
+        showScreen("guide-adjust-screen");
+    });
+
+    document.getElementById("open-guide-edit-btn").addEventListener("click", function () {
+        showScreen("guide-edit-screen");
+    });
+
+    document.getElementById("open-guide-export-btn").addEventListener("click", function () {
+        showScreen("guide-export-screen");
+    });
+
+    document.getElementById("enter-designer-btn").addEventListener("click", function () {
+        showScreen("designer-screen");
+    });
+
+    document.getElementById("back-to-welcome-btn").addEventListener("click", function () {
+        showScreen("welcome-screen");
+    });
+
+    document.querySelectorAll(".guide-back-welcome-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            showScreen("welcome-screen");
+        });
+    });
+
+    document.querySelectorAll(".guide-enter-designer-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            showScreen("designer-screen");
+        });
+    });
+
+    document.querySelectorAll(".collapse-step-btn").forEach(function (btn) {
+        btn.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            const detailsEl = btn.closest("details.guide-step");
+            if (detailsEl) {
+                detailsEl.open = false;
+                const summaryEl = detailsEl.querySelector("summary");
+                if (summaryEl) {
+                    summaryEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                }
+            }
+        });
+    });
+
+    // --- Welcome Screen Photo & 3D OBJ/MTL Viewer ---
+    // Put your .obj and .mtl files in the same folder as this HTML file and set DEFAULT_OBJ_URL and DEFAULT_MTL_URL
+    // Note: Loading local files via URL requires serving over HTTP/HTTPS (e.g. a local web server or GitHub Pages) rather than file://
+    const DEFAULT_OBJ_URL = "./loomWithCombs.obj";
+    const DEFAULT_MTL_URL = "./loomWithCombs.mtl"; // Optional: e.g. "./your-model.mtl" (also ensure mtllib inside .obj points to the matching .mtl filename)
+
+    function initWelcomeMediaAndStlViewer() {
+        const photoBox = document.getElementById("welcome-photo-box");
+        const photoImg = document.getElementById("welcome-loom-photo");
+        const stlBox = document.getElementById("welcome-stl-box");
+        const container = document.getElementById("stl-viewer-canvas-container");
+        const statusEl = document.getElementById("stl-viewer-status");
+        const resetViewBtn = document.getElementById("reset-stl-view-btn");
+        const previewPhotoBtn = document.getElementById("preview-photo-btn");
+        const previewPhotoInput = document.getElementById("preview-photo-input");
+
+        if (!photoBox || !stlBox || !container) return;
+
+        const photoErrorEl = document.getElementById("welcome-photo-error");
+        let lastPhotoObjectUrl = null;
+
+        function setPhotoError(message) {
+            if (!photoErrorEl) return;
+            if (message) {
+                photoErrorEl.textContent = message;
+                photoErrorEl.classList.remove("hidden");
+            } else {
+                photoErrorEl.textContent = "";
+                photoErrorEl.classList.add("hidden");
+            }
+        }
+
+        function markPhotoReady() {
+            const srcAttr = photoImg.getAttribute("src");
+            if (srcAttr && srcAttr.trim() !== "" && photoImg.naturalWidth > 0) {
+                setPhotoError("");
+                photoBox.classList.add("has-media");
+            } else {
+                photoBox.classList.remove("has-media");
+            }
+        }
+
+        if (photoImg) {
+            photoImg.addEventListener("load", function () {
+                markPhotoReady();
+                syncViewerSize();
+            });
+            photoImg.addEventListener("error", function () {
+                const srcAttr = (photoImg.getAttribute("src") || "").trim();
+                photoBox.classList.remove("has-media");
+                if (srcAttr !== "") {
+                    setPhotoError('Could not load image ("' + srcAttr + '"). Check the file path or pick another image.');
+                } else {
+                    setPhotoError("");
+                }
+                syncViewerSize();
+            });
+            if (photoImg.complete) {
+                if (photoImg.naturalWidth > 0) {
+                    markPhotoReady();
+                } else if ((photoImg.getAttribute("src") || "").trim() !== "") {
+                    setPhotoError('Could not load image ("' + photoImg.getAttribute("src").trim() + '"). Check the file path or pick another image.');
+                }
+            }
+        }
+
+        if (previewPhotoBtn && previewPhotoInput) {
+            previewPhotoBtn.addEventListener("click", function () {
+                previewPhotoInput.value = "";
+                previewPhotoInput.click();
+            });
+            previewPhotoInput.addEventListener("change", function (event) {
+                const file = event.target.files && event.target.files[0];
+                if (!file) return;
+                if (lastPhotoObjectUrl) {
+                    URL.revokeObjectURL(lastPhotoObjectUrl);
+                }
+                const objectUrl = URL.createObjectURL(file);
+                lastPhotoObjectUrl = objectUrl;
+                setPhotoError("");
+                photoImg.src = objectUrl;
+            });
+        }
+
+        // Set up Three.js scene
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf1f5f9);
+
+        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 2000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        container.appendChild(renderer.domElement);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.08;
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.1);
+        hemiLight.position.set(0, 200, 0);
+        scene.add(hemiLight);
+
+        const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.9);
+        dirLight1.position.set(120, 180, 150);
+        scene.add(dirLight1);
+
+        const dirLight2 = new THREE.DirectionalLight(0xffffff, 0.45);
+        dirLight2.position.set(-140, -90, -120);
+        scene.add(dirLight2);
+
+        const gridHelper = new THREE.GridHelper(160, 16, 0xcbd5e1, 0xe2e8f0);
+        scene.add(gridHelper);
+
+        const modelGroup = new THREE.Group();
+        scene.add(modelGroup);
+
+        const modelMaterial = new THREE.MeshStandardMaterial({
+            color: 0x3b82f6,
+            roughness: 0.45,
+            metalness: 0.1
+        });
+
+        function fitCameraToObject(object3D) {
+            const box = new THREE.Box3().setFromObject(object3D);
+            if (box.isEmpty()) return;
+
+            const size = box.getSize(new THREE.Vector3());
+            const center = box.getCenter(new THREE.Vector3());
+
+            // Place object resting on y = 0 centered at x = 0, z = 0
+            object3D.position.x -= center.x;
+            object3D.position.z -= center.z;
+            object3D.position.y -= box.min.y;
+
+            const newBox = new THREE.Box3().setFromObject(object3D);
+            const newCenter = newBox.getCenter(new THREE.Vector3());
+            const maxDim = Math.max(size.x, size.y, size.z) || 50;
+
+            const fov = camera.fov * (Math.PI / 180);
+            const dist = Math.abs(maxDim / (2 * Math.tan(fov / 2))) * 1.65;
+
+            camera.position.set(newCenter.x + dist * 0.85, newCenter.y + dist * 0.65, newCenter.z + dist * 0.95);
+            camera.near = Math.max(0.1, maxDim / 500);
+            camera.far = Math.max(2000, maxDim * 20);
+            camera.updateProjectionMatrix();
+
+            controls.target.copy(newCenter);
+            controls.update();
+        }
+
+        function showEmptyGrid() {
+            modelGroup.clear();
+            camera.position.set(85, 65, 95);
+            camera.near = 0.1;
+            camera.far = 2000;
+            camera.updateProjectionMatrix();
+            controls.target.set(0, 0, 0);
+            controls.update();
+        }
+
+        const objLoader = new OBJLoader();
+        const mtlLoader = new MTLLoader();
+
+        function prepareObjObject(obj, materials) {
+            obj.traverse(function (child) {
+                if (child.isMesh) {
+                    if (!child.geometry.attributes.normal) {
+                        child.geometry.computeVertexNormals();
+                    }
+                    if (!materials) {
+                        child.material = modelMaterial;
+                    } else if (!child.material) {
+                        child.material = modelMaterial;
+                    }
+                }
+            });
+            // Rotate from Z-up (common CAD/3D export) to Y-up (Three.js) if needed
+            obj.rotateX(-Math.PI / 2);
+
+            modelGroup.clear();
+            modelGroup.add(obj);
+            fitCameraToObject(modelGroup);
+        }
+
+        function loadObjFromUrl(objUrl, mtlUrl, label) {
+            const cleanObjUrl = String(objUrl || "").trim();
+            const cleanMtlUrl = String(mtlUrl || "").trim();
+            const fileLabel = label || cleanObjUrl.split("/").pop() || "OBJ model";
+            if (statusEl) statusEl.textContent = "Loading " + fileLabel + "...";
+
+            const loadObjOnly = function (materials) {
+                if (materials) {
+                    materials.preload();
+                    objLoader.setMaterials(materials);
+                } else {
+                    objLoader.setMaterials(null);
+                }
+                return fetch(cleanObjUrl)
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("HTTP " + response.status);
+                        }
+                        return response.text();
+                    })
+                    .then(function (objText) {
+                        const obj = objLoader.parse(objText);
+                        prepareObjObject(obj, materials);
+                        if (statusEl) {
+                            statusEl.textContent = materials ? fileLabel + " (with MTL)" : fileLabel;
+                        }
+                    });
+            };
+
+            const chain = cleanMtlUrl
+                ? fetch(cleanMtlUrl)
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error("MTL HTTP " + response.status);
+                        }
+                        return response.text();
+                    })
+                    .then(function (mtlText) {
+                        const basePath = cleanMtlUrl.includes("/")
+                            ? cleanMtlUrl.slice(0, cleanMtlUrl.lastIndexOf("/") + 1)
+                            : "./";
+                        const materials = mtlLoader.parse(mtlText, basePath);
+                        return loadObjOnly(materials);
+                    })
+                : loadObjOnly(null);
+
+            chain.catch(function (err) {
+                showEmptyGrid();
+                if (statusEl) {
+                    if (window.location.protocol === "file:") {
+                        statusEl.textContent = "OBJ/MTL blocked on file:// — run a local server or host online";
+                    } else {
+                        statusEl.textContent = "Could not load " + fileLabel + " (" + err.message + ")";
+                    }
+                }
+            });
+        }
+
+        if (resetViewBtn) {
+            resetViewBtn.addEventListener("click", function () {
+                if (modelGroup.children.length > 0) {
+                    fitCameraToObject(modelGroup);
+                } else {
+                    showEmptyGrid();
+                }
+            });
+        }
+
+        let isSyncingViewerSize = false;
+
+        function syncViewerSize() {
+            if (isSyncingViewerSize) return;
+            isSyncingViewerSize = true;
+            try {
+                const hasLoadedPhoto = photoBox.classList.contains("has-media") && photoImg && photoImg.naturalWidth > 0;
+                const measuredHeight = hasLoadedPhoto ? Math.round(photoImg.getBoundingClientRect().height) : 240;
+                const targetHeight = Math.max(200, measuredHeight);
+                stlBox.style.height = targetHeight + "px";
+
+                const width = stlBox.clientWidth;
+                const height = stlBox.clientHeight;
+                if (width > 0 && height > 0) {
+                    camera.aspect = width / height;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(width, height, false);
+                }
+            } finally {
+                isSyncingViewerSize = false;
+            }
+        }
+
+        if (typeof ResizeObserver !== "undefined") {
+            const ro = new ResizeObserver(function () {
+                syncViewerSize();
+            });
+            if (photoImg) {
+                ro.observe(photoImg);
+            }
+            ro.observe(photoBox);
+        }
+        window.addEventListener("resize", syncViewerSize);
+
+        if (DEFAULT_OBJ_URL && DEFAULT_OBJ_URL.trim() !== "") {
+            loadObjFromUrl(DEFAULT_OBJ_URL.trim(), DEFAULT_MTL_URL.trim());
+        } else {
+            showEmptyGrid();
+            if (statusEl) statusEl.textContent = "No 3D model configured";
+        }
+
+        syncViewerSize();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!document.getElementById("welcome-screen").classList.contains("hidden")) {
+                controls.update();
+                renderer.render(scene, camera);
+            }
+        }
+        animate();
+    }
+
+    function initContactModal() {
+        const modal = document.getElementById("contact-modal");
+        const openBtn = document.getElementById("open-contact-btn");
+        const closeBtn = document.getElementById("close-contact-modal-btn");
+        const doneBtn = document.getElementById("done-contact-modal-btn");
+
+        if (!modal || !openBtn) return;
+
+        function openModal() {
+            modal.classList.remove("hidden");
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeModal() {
+            modal.classList.add("hidden");
+            openBtn.focus();
+        }
+
+        openBtn.addEventListener("click", openModal);
+        if (closeBtn) closeBtn.addEventListener("click", closeModal);
+        if (doneBtn) doneBtn.addEventListener("click", closeModal);
+
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+                closeModal();
+            }
+        });
+    }
+
+    initContactModal();
+
+    initWelcomeMediaAndStlViewer();
+    syncInputsFromState();
+    bindInputs();
+    writeSVG();
+</script>
+</body>
+</html>
